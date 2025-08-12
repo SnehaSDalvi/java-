@@ -1,0 +1,98 @@
+package pune;
+import java.util.*;
+
+// =================== MetroGraph ===================
+class MetroGraph {
+    // adjacency list to store the graph; each station maps to its neighbors with distance
+    private final Map<String, Map<String, Integer>> adjList = new HashMap<>();
+    // separate map to store fares between stations; structure similar to adjList
+    private final Map<String, Map<String, Integer>> fareMap = new HashMap<>();
+
+    // method to add an edge (connection) between two stations with given distance and fare
+    public void addEdge(String from, String to, int distance, int fare) {
+        // ensure 'from' station exists in adjList; if not, create a new entry with empty neighbors
+        adjList.putIfAbsent(from, new HashMap<>());
+        // similarly ensure 'to' station exists in adjList
+        adjList.putIfAbsent(to, new HashMap<>());
+        // add 'to' station as neighbor of 'from' with the distance as edge weight
+        adjList.get(from).put(to, distance);
+        // add 'from' station as neighbor of 'to' for undirected graph
+        adjList.get(to).put(from, distance);
+
+        // ensure 'from' station exists in fareMap; if not, create a new entry with empty fares
+        fareMap.putIfAbsent(from, new HashMap<>());
+        // ensure 'to' station exists in fareMap
+        fareMap.putIfAbsent(to, new HashMap<>());
+        // add fare from 'from' to 'to'
+        fareMap.get(from).put(to, fare);
+        // add fare from 'to' to 'from' (since fare is same both ways)
+        fareMap.get(to).put(from, fare);
+    }
+
+    // returns the set of all stations in the graph
+    public Set<String> getStations() {
+        return adjList.keySet();
+    }
+
+    // returns the fare between two stations, or 0 if no fare info found
+    public int getFare(String from, String to) {
+        // get fare map for 'from' station or empty map if none exists, then get fare to 'to' or 0
+        return fareMap.getOrDefault(from, Collections.emptyMap())
+                .getOrDefault(to, 0);
+    }
+
+    // Dijkstra's algorithm to find shortest distance path between start and end stations
+    // path parameter will hold the list of stations on the shortest path found
+    public int dijkstra(String start, String end, List<String> path) {
+        // map to store shortest distance from start to each station; initialize later
+        Map<String, Integer> dist = new HashMap<>();
+        // map to store previous station in the shortest path for each station
+        Map<String, String> prev = new HashMap<>();
+        // priority queue to pick the station with the smallest distance so far
+        PriorityQueue<String> pq = new PriorityQueue<>(Comparator.comparingInt(dist::get));
+
+        // initialize distances: set to max (infinity) for all stations
+        for (String station : adjList.keySet()) {
+            dist.put(station, Integer.MAX_VALUE);
+        }
+        // distance to start station is 0
+        dist.put(start, 0);
+        // add start station to priority queue to begin processing
+        pq.add(start);
+
+        // process stations until queue is empty or destination reached
+        while (!pq.isEmpty()) {
+            // get station with smallest distance so far
+            String current = pq.poll();
+            // if we reached the destination, stop
+            if (current.equals(end)) break;
+
+            // iterate over neighbors of current station
+            for (Map.Entry<String, Integer> neighbor : adjList.get(current).entrySet()) {
+                // calculate distance to neighbor via current station
+                int newDist = dist.get(current) + neighbor.getValue();
+                // if this new distance is better (smaller), update dist and prev maps
+                if (newDist < dist.get(neighbor.getKey())) {
+                    dist.put(neighbor.getKey(), newDist);
+                    prev.put(neighbor.getKey(), current);
+                    // add neighbor to queue for further processing
+                    pq.add(neighbor.getKey());
+                }
+            }
+        }
+
+        // clear the path list passed by caller before building new path
+        path.clear();
+        // start from the end station and trace back using prev map
+        String step = end;
+        while (step != null) {
+            path.add(step);
+            step = prev.get(step);
+        }
+        // reverse path to get start-to-end order
+        Collections.reverse(path);
+
+        // return the shortest distance found to the end station
+        return dist.get(end);
+    }
+}
