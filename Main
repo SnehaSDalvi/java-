@@ -1,0 +1,161 @@
+package pune;
+
+import java.util.*;
+import java.util.List;
+import java.util.ArrayList;
+
+public class Main {
+    public static void main(String[] args) {
+        // Use try-with-resources to automatically close the Scanner
+        try (Scanner sc = new Scanner(System.in)) {
+            MetroGraph metro = new MetroGraph();
+
+            // ===== Purple Line stations and fares =====
+            // Array of station names on the Purple Line from PCMC to Swargate
+            String[] purpleLine = {
+                "PCMC", "Sant Tukaram Nagar", "Bhosari", "Kasarwadi", "Phugewadi",
+                "Dapodi", "Bopodi", "Shivaji Nagar", "Civil Court",
+                "Kasba Peth (Budhwar Peth)", "Mandal", "Swargate"
+            };
+
+            // 2D array of fares between stations on the Purple Line
+            // fare[i][j] gives fare from station i to station j
+            int[][] purpleFares = {
+                {0, 15, 15, 20, 20, 25, 25, 30, 30, 30, 30, 30},
+                {15, 0, 10, 15, 15, 20, 25, 25, 25, 30, 30, 30},
+                {15, 10, 0, 10, 15, 15, 20, 25, 25, 30, 30, 30},
+                {20, 15, 10, 0, 10, 15, 15, 20, 25, 25, 30, 30},
+                {20, 15, 15, 10, 0, 10, 15, 25, 25, 25, 30, 30},
+                {25, 20, 15, 15, 10, 0, 20, 25, 25, 25, 30, 30},
+                {25, 25, 20, 15, 15, 20, 0, 25, 25, 25, 30, 30},
+                {30, 25, 25, 20, 25, 25, 25, 0, 20, 25, 25, 25},
+                {30, 25, 25, 25, 25, 25, 25, 20, 0, 15, 25, 25},
+                {30, 30, 30, 25, 25, 25, 25, 25, 15, 0, 25, 25},
+                {30, 30, 30, 30, 30, 30, 30, 25, 25, 25, 0, 10},
+                {30, 30, 30, 30, 30, 30, 30, 25, 25, 25, 10, 0}
+            };
+
+            // Add all Purple Line connections to the metro graph
+            // Distance between stations on Purple Line is set as 1 (arbitrary unit)
+            for (int i = 0; i < purpleLine.length; i++) {
+                for (int j = 0; j < purpleLine.length; j++) {
+                    metro.addEdge(purpleLine[i], purpleLine[j], 1, purpleFares[i][j]);
+                }
+            }
+
+            // ===== Aqua Line stations and fares =====
+            // Array of station names on the Aqua Line from Vanaz to Ramwadi
+            String[] aquaLine = {
+                "Vanaz", "Anand Nagar", "Ideal Colony", "Nal Stop",
+                "Garware College", "Deccan Gymkhana", "Chhatrapati Sambhaji Udyan",
+                "PMC", "Civil Court", "Mangalwar Peth",
+                "Pune Railway Station", "Ruby Hall Clinic", "Bund Garden",
+                "Yerwada", "Kalyani Nagar", "Ramwadi"
+            };
+
+            // 2D array of fares between stations on the Aqua Line
+            int[][] aquaFares = {
+                {0, 10, 20, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 35, 35},
+                {10, 0, 10, 20, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 35},
+                {20, 10, 0, 10, 20, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 35},
+                {30, 20, 10, 0, 10, 20, 30, 30, 30, 30, 30, 30, 30, 30, 30, 35},
+                {30, 30, 20, 10, 0, 10, 20, 30, 30, 30, 30, 30, 30, 30, 30, 35},
+                {30, 30, 30, 20, 10, 0, 10, 20, 30, 30, 30, 30, 30, 30, 30, 35},
+                {30, 30, 30, 30, 20, 10, 0, 10, 20, 30, 30, 30, 30, 30, 30, 35},
+                {30, 30, 30, 30, 30, 20, 10, 0, 15, 20, 20, 20, 20, 20, 25, 25},
+                {30, 30, 30, 30, 30, 30, 20, 15, 0, 10, 20, 20, 20, 20, 25, 25},
+                {30, 30, 30, 30, 30, 30, 30, 20, 10, 0, 15, 20, 20, 20, 25, 25},
+                {30, 30, 30, 30, 30, 30, 30, 20, 20, 15, 0, 10, 20, 20, 20, 25},
+                {30, 30, 30, 30, 30, 30, 30, 20, 20, 20, 10, 0, 10, 20, 20, 25},
+                {30, 30, 30, 30, 30, 30, 30, 20, 20, 20, 20, 10, 0, 10, 20, 25},
+                {30, 30, 30, 30, 30, 30, 30, 20, 20, 20, 20, 20, 10, 0, 20, 25},
+                {35, 30, 30, 30, 30, 30, 30, 25, 25, 25, 20, 20, 20, 20, 0, 20},
+                {35, 35, 35, 35, 35, 35, 35, 25, 25, 25, 25, 25, 25, 25, 20, 0}
+            };
+
+            // Add all Aqua Line connections to the metro graph
+            // Distance between stations on Aqua Line is set as 2 (arbitrary unit)
+            for (int i = 0; i < aquaLine.length; i++) {
+                for (int j = 0; j < aquaLine.length; j++) {
+                    metro.addEdge(aquaLine[i], aquaLine[j], 2, aquaFares[i][j]);
+                }
+            }
+
+            // ===== INTERCHANGE AT CIVIL COURT =====
+            // Add a zero-distance, zero-fare edge between Civil Court stations on both lines
+            // This models the transfer point where passengers can switch lines without extra cost or distance
+            metro.addEdge("Civil Court", "Civil Court", 0, 0);
+
+            // Welcome message
+            System.out.println("🚇 Welcome to Pune Metro Route Planner 🚇");
+            System.out.println("   (Interchange Station: Civil Court)");
+
+            boolean exit = false;
+            while (!exit) {
+                // ===== Display Purple Line stations with numbering starting at 1 =====
+                System.out.println("\n=== Purple Line (PCMC → Swargate) ===");
+                for (int i = 0; i < purpleLine.length; i++) {
+                    System.out.printf("%d. %s%n", i + 1, purpleLine[i]);
+                    // Mark Civil Court as interchange
+                    if (purpleLine[i].equals("Civil Court")) {
+                        System.out.println("    ↳ (Interchange with Aqua Line)");
+                    }
+                }
+
+                // ===== Display Aqua Line stations with numbering starting at 101 =====
+                System.out.println("\n=== Aqua Line (Vanaz → Ramwadi) ===");
+                for (int i = 0; i < aquaLine.length; i++) {
+                    System.out.printf("%d. %s%n", i + 101, aquaLine[i]);
+                    // Mark Civil Court as interchange
+                    if (aquaLine[i].equals("Civil Court")) {
+                        System.out.println("    ↳ (Interchange with Purple Line)");
+                    }
+                }
+
+                // Prompt user to select source and destination station numbers
+                System.out.print("\nSelect source station number: ");
+                int srcChoice = sc.nextInt();
+                System.out.print("Select destination station number: ");
+                int destChoice = sc.nextInt();
+
+                // Map station number to station name in respective arrays
+                // Numbers < 101 are Purple Line stations, >= 101 are Aqua Line stations
+                String source = (srcChoice < 101) ? purpleLine[srcChoice - 1] : aquaLine[srcChoice - 101];
+                String destination = (destChoice < 101) ? purpleLine[destChoice - 1] : aquaLine[destChoice - 101];
+
+                // Check if source and destination are the same station
+                if (source.equals(destination)) {
+                    System.out.println("⚠️ Source and destination cannot be the same.");
+                    continue; // Restart the loop to get input again
+                }
+
+                // Find shortest path using Dijkstra's algorithm
+                List<String> path = new ArrayList<>();
+                metro.dijkstra(source, destination, path);
+
+                // Calculate total fare along the path
+                int totalFare = 0;
+                for (int i = 0; i < path.size() - 1; i++) {
+                    totalFare += metro.getFare(path.get(i), path.get(i + 1));
+                }
+
+                // Display the route and total fare
+                System.out.println("\n🗺️ Route: " + String.join(" -> ", path));
+                System.out.println("💰 Total Fare: ₹" + totalFare);
+
+                // If the path contains Civil Court and the journey crosses lines, highlight the interchange
+                if (path.contains("Civil Court") &&
+                    ((Arrays.asList(purpleLine).contains(source) && Arrays.asList(aquaLine).contains(destination)) ||
+                     (Arrays.asList(aquaLine).contains(source) && Arrays.asList(purpleLine).contains(destination)))) {
+                    System.out.println("   ↳ Change at Civil Court to switch lines");
+                }
+
+                // Ask user if they want to search another route or exit
+                System.out.print("\nDo you want to search another route? (yes/no): ");
+                exit = sc.next().equalsIgnoreCase("no");
+            }
+        }
+        // Farewell message after exiting the loop
+        System.out.println("\n🙏 Thank you for using Pune Metro Route Planner!");
+    }
+}
